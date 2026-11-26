@@ -203,19 +203,16 @@
   "
 ^LLM^
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-^gptel^                 ^agent-shell^                ^custom^
+^gptel^                 ^custom^
 ^^^^^^^^^^--------------------------------------------------------
-[_s_] gptel send        [_o_] agent-shell opencode   [_i_] simple ai shell
-[_n_] gptel new buffer  [_d_] agent-shell send dwim  [_a_] aidermacs transient
+[_s_] gptel send        [_i_] simple ai shell
+[_n_] gptel new buffer
 [_m_] gptel menu
 "
   ("s" gptel-send) ;; C-c RET is more convenient
   ("n" gptel)
   ("m" gptel-menu)
-  ("a" aidermacs-transient-menu)
   ("i" my/ai-shell-command)
-  ("o" agent-shell-opencode-start-agent)
-  ("d" agent-shell-send-dwim)
   ("C-g" nil "quit")
   ("<escape>" nil "quit"))
 

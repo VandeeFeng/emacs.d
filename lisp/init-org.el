@@ -531,12 +531,17 @@ Restore the buffer with \\<dired-mode-map>`\\[revert-buffer]'."
 ;; href=\"https://testingcf.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/js/all.min.js\"/>
 ;; <link rel=\"stylesheet\"
 
+;; <link rel=\"preload\" href=\"https://fonts.gstatic.cn/s/exo2/v26/7cHmv4okm5zmbtYoK-4.woff2\"
+;; as=\"font\" type=\"font/woff2\" crossorigin />
+
 (setq org-static-blog-page-header
       "<meta name=\"author\" content=\"Vandee\">
        <meta name=\"referrer\" content=\"origin-when-cross-origin\">
        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
 
        <link rel=\"stylesheet\" href=\"assets/css/blog-style.css\" type=\"text/css\"/>
+       <link rel=\"stylesheet\"
+             href=\"https://fonts.googleapis.cn/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&amp;display=swap\"/>
        <link rel=\"stylesheet\"
              href=\"https://testingcf.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css\"/>
        <link rel=\"icon\" type=\"image/x-icon\" href=\"/favicon.ico\"/>

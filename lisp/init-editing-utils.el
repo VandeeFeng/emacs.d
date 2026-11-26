@@ -34,9 +34,43 @@
   ;;       (append snap-indent-excluded-modes
   ;;               '(typescript-mode tsx-mode)))
   :custom ((snap-indent-format 'untabify)
-           (snap-indent-on-save t))
+           (snap-indent-on-save nil))
   :hook (prog-mode . snap-indent-mode))
 
+(with-eval-after-load 'evil
+  (defun my/evil-paste-bounds (text yank-handler)
+    "Return bounds for a characterwise or linewise paste of TEXT."
+    (when (and (stringp text)
+               (memq (or yank-handler
+                         (car-safe (get-text-property 0 'yank-handler text)))
+                     '(nil evil-yank-line-handler)))
+      (let ((start (evil-get-marker ?\[))
+            (end (evil-get-marker ?\])))
+        (when (and (integerp start) (integerp end)
+                   (<= (point-min) start end (point-max)))
+          (cons start (min (1+ end) (point-max)))))))
+
+  (defun my/evil-indent-paste (paste count &optional register yank-handler)
+    "Apply Snap Indent to ordinary Evil Normal-state pastes."
+    (if (and (memq this-command '(evil-paste-after evil-paste-before))
+             (evil-normal-state-p)
+             (bound-and-true-p snap-indent-mode)
+             (not (memq major-mode snap-indent-excluded-modes)))
+        (evil-with-single-undo
+          (let ((text (funcall paste count register yank-handler)))
+            (when-let* ((bounds (my/evil-paste-bounds text yank-handler)))
+              (save-excursion
+                (let (deactivate-mark)
+                  (condition-case failure
+                      (atomic-change-group
+                        (snap-indent-maybe-indent (car bounds) (cdr bounds)))
+                    (error
+                     (message "Paste kept without formatting: %s"
+                              (error-message-string failure)))))))
+            text))
+      (funcall paste count register yank-handler)))
+  (advice-add 'evil-paste-after :around #'my/evil-indent-paste)
+  (advice-add 'evil-paste-before :around #'my/evil-indent-paste))
 
 ;;=========================
 ;; editing functions

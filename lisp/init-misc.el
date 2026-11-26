@@ -134,11 +134,14 @@
 (setq browse-url-handlers
       '(("\\(youtube\\.com\\|youtu\\.be\\|vimeo\\.com\\|twitch\\.tv\\|bilibili\\.com\\|b23\\.tv\\)" . my-browse-url-mpv)
         ("\\.mp4$" . my-browse-url-mpv)
-        ("\\.pdf$" . my-browse-url-pdf)
-        ("." . eww-browse-url)))
+        ("\\.pdf$" . my-browse-url-pdf)))
 
-;; Keep your fallback setting
-(setq browse-url-secondary-browser-function 'browse-url-generic
+;; In Emacs 30.1, EWW's `&' called the secondary browser directly.
+;; In 31.1, it temporarily selects the secondary browser and calls `browse-url',
+;; where the old "." handler took precedence and sent the URL back to EWW.
+;; Set EWW as the default instead; MPV and PDF handlers still take precedence.
+(setq browse-url-browser-function #'eww-browse-url
+      browse-url-secondary-browser-function #'browse-url-generic
       browse-url-generic-program "librewolf")
 
 (with-eval-after-load 'eww
@@ -173,9 +176,10 @@
   (define-key eww-mode-map (kbd "U") #'shr-copy-url)
   (define-key eww-mode-map (kbd "D") #'my/eww-download-image-at-point))
 
-(with-eval-after-load 'evil
-  (evil-define-key 'normal eww-mode-map
-    (kbd "&") #'eww-browse-with-external-browser))
+(with-eval-after-load 'eww
+  (with-eval-after-load 'evil
+    (evil-define-key 'normal eww-mode-map
+      (kbd "&") #'eww-browse-with-external-browser)))
 
 ;;------------------------------
 ;; nonote

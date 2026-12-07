@@ -210,9 +210,9 @@
 ;;==============================
 ;; packages
 ;;==============================
-(require 'hoarder)
+;; (require 'hoarder)
 
-(require 'org-hover)
+;; (require 'org-hover)
 
 ;; pdf
 (maybe-require-package 'pdf-tools)

@@ -162,6 +162,7 @@
  '(anzu-mode-line ((t (:foreground "#B0C4DE" :weight bold))))
  '(anzu-mode-line-no-match ((t (:foreground "#B0C4DE"))))
  '(company-preview ((t (:background "gray35"))))
+ '(lazy-highlight ((t (:background "#5A5F66"))))
  )
 
 (with-eval-after-load 'org

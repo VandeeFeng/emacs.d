@@ -42,7 +42,7 @@
   "Run local `biome check --write' on the current buffer file."
   (if-let* ((file (buffer-file-name))
             (root (my/project-root-for-file file)))
-      (if-let ((biome (my/project-biome-program root)))
+      (if-let* ((biome (my/project-biome-program root)))
           (let* ((default-directory root)
                  (exit-code (call-process biome nil "*Biome check*" nil "check" "--write" file)))
             (if (zerop exit-code)

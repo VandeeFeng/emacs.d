@@ -34,7 +34,7 @@
   ;;       (append snap-indent-excluded-modes
   ;;               '(typescript-mode tsx-mode)))
   :custom ((snap-indent-format 'untabify)
-           (snap-indent-on-save nil))
+           (snap-indent-on-save t)) ;; 这会影响到 org-static-blog-publish 还是暂时开启
   :hook (prog-mode . snap-indent-mode))
 
 (with-eval-after-load 'evil
@@ -163,10 +163,12 @@
 ;; (define-key my/mark-map (kbd "w") 'thing-copy-word)
 ;; (define-key my/mark-map (kbd "M-w") 'thing-cut-word)
 
+;; (global-set-key (kbd "C-s") #'backward-kill-sexp)
+;; (global-set-key (kbd "C-S-s") #'kill-back-to-indentation)
 (with-eval-after-load 'evil
   ;; normal, visual, insert
-  (dolist (binding '(("C-s" . backward-kill-sexp)
-                     ("C-S-s" . kill-back-to-indentation)
+  (dolist (binding '(;; ("C-s" . backward-kill-sexp)
+                     ;; ("C-S-s" . kill-back-to-indentation)
                      ("C-d" . kill-sexp)
                      ("C-k" . kill-visual-line)
                      ("C-y" . clipboard-yank)
@@ -501,7 +503,7 @@
     (back-to-indentation)
     (kill-region (point) prev-pos)))
 
-(global-set-key (kbd "C-M-<backspace>") 'kill-back-to-indentation)
+(global-set-key (kbd "C-S-<backspace>") #'kill-back-to-indentation)
 
 
 

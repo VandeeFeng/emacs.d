@@ -14,17 +14,16 @@
 ;; indentation
 (setq-default indent-tabs-mode nil)
 
-(setq c-default-style "k&r"
-      c-basic-offset 4)
-
 ;; (add-hook 'sh-mode-hook
 ;;           (lambda ()
 ;;             (setq sh-basic-offset 2)))
 
-(setq sh-basic-offset 2
-      sh-indentation 2)
-
-(setq css-indent-offset 2)
+(setq-default c-default-style "k&r"
+              c-basic-offset 4
+              c-ts-mode-indent-style 'k&r
+              c-ts-indent-offset 4
+              sh-basic-offset 2
+              css-indent-offset 2)
 
 (use-package snap-indent
   :ensure t
@@ -33,6 +32,9 @@
   ;; (setq snap-indent-excluded-modes
   ;;       (append snap-indent-excluded-modes
   ;;               '(typescript-mode tsx-mode)))
+  (setq snap-indent-excluded-modes
+        (append snap-indent-excluded-modes
+                '(c-mode c-ts-mode)))
   :custom ((snap-indent-format 'untabify)
            (snap-indent-on-save t)) ;; 这会影响到 org-static-blog-publish 还是暂时开启
   :hook (prog-mode . snap-indent-mode))

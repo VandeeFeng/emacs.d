@@ -577,9 +577,10 @@ Restore the buffer with \\<dired-mode-map>`\\[revert-buffer]'."
       "<div id=\"search-results\"></div>
       <footer>
          <p>
-            © 2022-<script>document.write(new Date().getFullYear())</script> Vandee. All rights reserved.
+            © 2022-<script>document.write(new Date().getFullYear())</script> Vandee. <a rel=\"license\" href=\"https://creativecommons.org/licenses/by-nc-nd/4.0/\">CC BY-NC-ND 4.0</a>
          </p>
         <div class=\"social-links\"></div>
+       <a href=\"https://notbyai.fyi/\"><img class=\"Not-By-AI\" src=\"assets/Written-By-Human-Not-By-AI-Badge-white.svg\" alt=\"Written by humans, not by AI\"></a>
       </footer>
 
       <a href=\"#top\" aria-label=\"go to top\" title=\"Go to Top (Alt + G)\"
@@ -609,6 +610,41 @@ Restore the buffer with \\<dired-mode-map>`\\[revert-buffer]'."
       <p>如果你也喜欢王小波、李志，我们就是朋友。</p>
       <p>Stay foolish, Stay simple.</p>"
       )
+
+(defun blog-heading-ids (tree backend _info)
+  "Use the original heading text for generated blog anchors."
+  (when (eq backend 'org-static-blog-post-bare)
+    (let ((used (make-hash-table :test 'equal))
+          (headings (org-element-map tree 'headline #'identity)))
+      (cl-labels ((ids (id)
+                    (list id (concat "outline-container-" id) (concat "text-" id)))
+                  (reserve (names)
+                    (dolist (name names) (puthash name t used))))
+        (reserve '("top" "content" "preamble" "postamble" "top-link"
+                   "table-of-contents" "text-table-of-contents"
+                   "footnotes" "text-footnotes"
+                   "search-container" "search-input" "search-results"))
+        (dolist (heading headings)
+          (when-let* ((id (org-element-property :CUSTOM_ID heading)))
+            (reserve (ids id))))
+        (dolist (heading headings)
+          (unless (org-element-property :CUSTOM_ID heading)
+            (let* ((title (string-trim (org-element-property :raw-value heading)))
+                   ;; Org writes fragments directly; a literal % can be URL-decoded.
+                   (base (if (string-empty-p title) "section"
+                           (replace-regexp-in-string "[[:space:]%]+" "-" title)))
+                   (id base)
+                   (suffix 2))
+              (while (seq-some (lambda (name) (gethash name used)) (ids id))
+                (setq id (format "%s-%d" base suffix)
+                      suffix (1+ suffix)))
+              (reserve (ids id))
+              ;; Org interpolates CUSTOM_ID directly into HTML attributes.
+              (org-element-put-property
+               heading :CUSTOM_ID
+               (replace-regexp-in-string
+                "\"" "&quot;" (org-html-encode-plain-text id) t t))))))))
+  tree)
 
 (defun blog-search-normalize (text)
   "Collapse whitespace in TEXT for the search index."
@@ -691,6 +727,7 @@ Restore the buffer with \\<dired-mode-map>`\\[revert-buffer]'."
   (require 'json)
   (require 'subr-x)
 
+  (add-hook 'org-export-filter-parse-tree-functions #'blog-heading-ids)
   (advice-remove 'org-static-blog-publish 'update-post-list)
   (advice-add 'org-static-blog-publish :around #'blog-publish-posts-only)
   (advice-add 'org-static-blog-publish :after #'blog-search-build))

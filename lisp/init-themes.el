@@ -132,6 +132,9 @@
  ;; 设置 mode-line
  '(mode-line ((t (:box nil))))
  '(mode-line-inactive ((t (:box nil))))
+ '(org-date ((t (:foreground "#8ac6f2"))))
+ '(org-sexp-date ((t (:foreground "#8ac6f2"))))
+ '(org-document-info ((t (:inherit shadow))))
  ;; 插件部分 --------------------------------------------------------
  '(diff-hl-change ((t (:background unspecified :foreground "#ffc125"))))
  '(diff-hl-delete ((t (:background unspecified :foreground "#ff3030"))))
